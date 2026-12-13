@@ -1,0 +1,52 @@
+=== Step 3-4: Wazuh Single-Node Deployment & Health Verification ===
+Date (UTC): 2026-12-12
+Wazuh Version: v4.14.11 (single-node, docker-compose)
+Indexer Heap: OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+
+$ git clone https://github.com/wazuh/wazuh-docker.git -b v4.14.11 --depth 1 /workspaces/workspace/wazuh/wazuh-docker
+(succeeded)
+
+$ docker compose -f /workspaces/workspace/wazuh/wazuh-docker/single-node/generate-indexer-certs.yml run --rm generator
+12/12/2026 08:05:36 INFO: Generating the root certificate.
+12/12/2026 08:05:36 INFO: Generating Admin certificates.
+12/12/2026 08:05:36 INFO: Admin certificates created.
+12/12/2026 08:05:36 INFO: Generating Wazuh indexer certificates.
+12/12/2026 08:05:37 INFO: Wazuh indexer certificates created.
+12/12/2026 08:05:37 INFO: Generating Filebeat certificates.
+12/12/2026 08:05:37 INFO: Wazuh Filebeat certificates created.
+12/12/2026 08:05:37 INFO: Generating Wazuh dashboard certificates.
+12/12/2026 08:05:37 INFO: Wazuh dashboard certificates created.
+
+$ docker compose -f /workspaces/workspace/wazuh/wazuh-docker/single-node/docker-compose.yml up -d
+- single-node-wazuh.indexer-1   Started
+- single-node-wazuh.manager-1   Started
+- single-node-wazuh.dashboard-1 Started
+
+$ curl -sk -u admin:<redacted> https://localhost:9200/_cluster/health
+{"cluster_name":"wazuh-cluster","status":"green","number_of_nodes":1,"number_of_data_nodes":1,"active_primary_shards":4,"active_shards":4,"active_shards_percent_as_number":100.0}
+
+$ curl -sk -o /dev/null -w "Dashboard HTTP: %{http_code}\n" https://localhost:443
+Dashboard HTTP: 302
+
+$ curl -sk -u wazuh-wui:<redacted> -X POST https://localhost:55000/security/user/authenticate
+{"data": {"token": "<JWT redacted>"}, "error": 0}
+
+$ docker exec single-node-wazuh.manager-1 /var/ossec/bin/wazuh-control status
+wazuh-modulesd is running...
+wazuh-monitord is running...
+wazuh-logcollector is running...
+wazuh-remoted is running...
+wazuh-syscheckd is running...
+wazuh-analysisd is running...
+wazuh-execd is running...
+wazuh-db is running...
+wazuh-authd is running...
+wazuh-apid is running...
+
+$ free -h
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       4.9Gi       238Mi        66Mi        10Gi        10Gi
+
+$ df -h /workspaces/workspace
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop4       32G   20G  9.9G  67% /workspaces

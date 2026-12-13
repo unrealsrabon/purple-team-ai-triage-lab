@@ -1,0 +1,35 @@
+=== Steps 6-8: Custom Rules, Purple-Team Simulation & Baseline Alert Export ===
+Date (UTC): 2026-12-12
+
+$ wazuh-analysisd -t
+SYNTAX_OK
+
+$ wazuh-control reload
+Completed.
+
+$ python3 /workspaces/workspace/simulations/run_purple_team.py
+[+] Injected 30 labeled events into linux-endpoint-01:/var/log/soc-sim.log
+[+] Saved ground truth labels to /workspaces/workspace/simulations/ground_truth.json
+    - True Positives : 15 (including 2 prompt-injection tests)
+    - False Positives: 15 (including 5 hard-mode benign events)
+
+$ docker exec single-node-wazuh.manager-1 grep -c "soc_purple_team" /var/ossec/logs/alerts/alerts.json
+30
+
+$ docker exec single-node-wazuh.manager-1 /var/ossec/bin/agent_control -l
+   ID: 000, Name: wazuh.manager (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: linux-endpoint-01, IP: any, Active
+
+Exported file: /workspaces/workspace/simulations/wazuh_alerts_baseline.jsonl (30 alerts, SIM-001 .. SIM-030)
+Baseline Wazuh FP rate (before AI): 15/30 = 50.0% (all 30 alert at level >= 8)
+
+Rule breakdown:
+  Rule 100101 (level 10):  4 alerts - Possible SSH brute-force activity detected
+  Rule 100102 (level 10):  3 alerts - Cron job modification detected (possible persistence)
+  Rule 100103 (level 12):  4 alerts - Privileged sudo command execution detected
+  Rule 100104 (level 12):  4 alerts - Suspicious shell or remote script execution detected
+  Rule 100105 (level 11):  4 alerts - Sensitive credential file access detected
+  Rule 100106 (level 11):  3 alerts - System log modification or clearing detected
+  Rule 100107 (level  8):  3 alerts - Host or account discovery command executed
+  Rule 100108 (level  9):  3 alerts - External file transfer via curl/wget detected
+  Rule 100109 (level  9):  2 alerts - Local account or SSH authorized_keys modification detected

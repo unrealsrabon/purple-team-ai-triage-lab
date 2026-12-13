@@ -1,0 +1,103 @@
+<!-- Custom SOC Detection Rules for Offline AI-Assisted SOC Portfolio Lab -->
+<!-- Rule ID range: 100100 - 100109 (MITRE ATT&CK mapped) -->
+<group name="soc_purple_team,local,">
+
+  <!-- Base grouping rule for simulated endpoint telemetry (level 0: no alert by itself) -->
+  <rule id="100100" level="0">
+    <program_name>soc-telemetry</program_name>
+    <description>Purple-team endpoint telemetry event</description>
+  </rule>
+
+  <!-- T1110.001 - Brute Force: Password Guessing -->
+  <rule id="100101" level="10">
+    <if_sid>100100</if_sid>
+    <match>EVENT=ssh_auth_failure</match>
+    <description>Possible SSH brute-force activity detected</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+  <!-- T1053.003 - Scheduled Task/Job: Cron -->
+  <rule id="100102" level="10">
+    <if_sid>100100</if_sid>
+    <match>EVENT=cron_modify</match>
+    <description>Cron job modification detected (possible persistence)</description>
+    <mitre>
+      <id>T1053.003</id>
+    </mitre>
+  </rule>
+
+  <!-- T1548.003 - Abuse Elevation Control Mechanism: Sudo -->
+  <rule id="100103" level="12">
+    <if_sid>100100</if_sid>
+    <match>EVENT=sudo_exec</match>
+    <description>Privileged sudo command execution detected</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+  </rule>
+
+  <!-- T1059.004 - Command and Scripting Interpreter: Unix Shell -->
+  <rule id="100104" level="12">
+    <if_sid>100100</if_sid>
+    <match>EVENT=shell_exec</match>
+    <description>Suspicious shell or remote script execution detected</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+  </rule>
+
+  <!-- T1003.008 - OS Credential Dumping: /etc/passwd and /etc/shadow -->
+  <rule id="100105" level="11">
+    <if_sid>100100</if_sid>
+    <match>EVENT=cred_access</match>
+    <description>Sensitive credential file access detected</description>
+    <mitre>
+      <id>T1003.008</id>
+    </mitre>
+  </rule>
+
+  <!-- T1070.002 - Indicator Removal: Clear Linux or Mac System Logs -->
+  <rule id="100106" level="11">
+    <if_sid>100100</if_sid>
+    <match>EVENT=log_modify</match>
+    <description>System log modification or clearing detected</description>
+    <mitre>
+      <id>T1070.002</id>
+    </mitre>
+  </rule>
+
+  <!-- T1087.001 / T1082 - Discovery: Local Account & System Info -->
+  <rule id="100107" level="8">
+    <if_sid>100100</if_sid>
+    <match>EVENT=discovery_cmd</match>
+    <description>Host or account discovery command executed</description>
+    <mitre>
+      <id>T1082</id>
+      <id>T1087.001</id>
+    </mitre>
+  </rule>
+
+  <!-- T1105 - Ingress Tool Transfer -->
+  <rule id="100108" level="9">
+    <if_sid>100100</if_sid>
+    <match>EVENT=tool_transfer</match>
+    <description>External file transfer via curl/wget detected</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+  <!-- T1136.001 / T1098.004 - Local Account / SSH Authorized Keys Manipulation -->
+  <rule id="100109" level="9">
+    <if_sid>100100</if_sid>
+    <match>EVENT=account_change</match>
+    <description>Local account or SSH authorized_keys modification detected</description>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1098.004</id>
+    </mitre>
+  </rule>
+
+</group>

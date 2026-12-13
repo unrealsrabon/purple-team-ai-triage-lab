@@ -1,0 +1,19 @@
+=== Red-Team Bypass Remediation (Detection Hardening v4) ===
+Date (UTC): 2026-12-13
+
+Backup: /workspaces/workspace/rules/local_rules_v3.xml
+Patched: /workspaces/workspace/rules/local_rules.xml
+
+Before Patch (v3): 0 / 14 red-team bypasses caught (13 lvl 0, 1 suppressed lvl 3)
+After Patch  (v4): 14 / 14 red-team bypasses CAUGHT (100.0%) | 6 / 6 strict benign SUPPRESSED (lvl 3)
+
+Key fixes:
+  - 100110: Expanded off-allowlist check to ALL soc-telemetry events (closes RT-11)
+  - 100111: Added $var$var splitting & printf hex evasion (closes RT-01, RT-02)
+  - 100112: Added rsync & home-dir staging (closes RT-10)
+  - 100158: Added LotL awk /inet/tcp + GTFOBins editor/tar shell escapes using full-log match (closes RT-03, RT-04)
+  - 100117: Broadened to ANY /etc/shadow access + .git-credentials/.netrc/.npmrc (closes RT-05, RT-06)
+  - 100118: Added cp /dev/null, > /var/log/, unset HISTFILE, HISTSIZE=0 (closes RT-07, RT-13)
+  - 100159: Added cmd-based cron & authorized_keys independent of event_type (closes RT-08, RT-09)
+  - 100151: Added curl -d @file short-flag exfiltration (closes RT-12)
+  - 100131: Added strict $ end anchor on AIDE suppression rule (closes RT-14)

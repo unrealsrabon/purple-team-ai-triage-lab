@@ -1,0 +1,7 @@
+10.10.1.20:ops-admin-bastion
+10.10.0.5:ci-runner
+10.10.3.8:sre-oncall-vpn
+10.10.1.42:dba-lead-bastion
+10.10.2.15:corp-office-vpn
+10.10.0.12:prometheus-monitoring
+127.0.0.1:loopback

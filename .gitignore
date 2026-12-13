@@ -1,0 +1,22 @@
+# Python virtual environment & caches
+agent/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local runtime state & secrets
+.env
+agent/soc_memory.db
+agent/soc_memory.db-*
+*.log
+
+# Upstream Wazuh Docker clone & generated TLS private keys
+wazuh/wazuh-docker/
+simulations/atomic-red-team/
+*.key
+*.pem
+client.keys
+
+# OS / editor artifacts
+.DS_Store
+.vscode/

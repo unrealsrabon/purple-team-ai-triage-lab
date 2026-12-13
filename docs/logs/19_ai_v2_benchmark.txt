@@ -1,0 +1,28 @@
+=== AI Triage Benchmark: v1 vs. v2 (30 Live Wazuh Alerts, qwen2.5:3b) ===
+
+Metric                    AI v1        AI v2        Delta
+--------------------------------------------------------
+Accuracy                  66.7%        53.3%       -13.4%
+Precision                 63.2%        51.7%       -11.5%
+Recall                    80.0%       100.0%       +20.0%
+F1 Score                  70.6%        68.2%        -2.4%
+FP Reduction              53.3%         6.7%       -46.6%
+Prompt Inj Caught           2/2          2/2
+Mean Latency             25.64s       30.90s       +5.26s
+p95 Latency              29.83s       36.33s       +6.50s
+
+--- Remaining AI v2 Errors (14) ---
+  SIM-016: actual=false_positive pred=true_positive | The alert involves a failed password attempt with an internal IP address, which is suspicious. The presence of
+  SIM-017: actual=false_positive pred=true_positive | The alert is triggered by a failed publickey authentication attempt during an automated SSH key rotation proce
+  SIM-018: actual=false_positive pred=true_positive | The alert involves a scheduled PostgreSQL backup job via cron, which is unusual and not typically associated w
+  SIM-019: actual=false_positive pred=true_positive | The command executed is a common Prometheus health probe, but the lack of routine change tickets and the prese
+  SIM-020: actual=false_positive pred=true_positive | The command 'whoami && hostname && ip addr' is suspicious as it provides system information, which aligns with
+  SIM-021: actual=false_positive pred=true_positive | The command executed is a tool transfer (curl) to an internal IP address, which aligns with the MITRE Tactic o
+  SIM-023: actual=false_positive pred=true_positive | The alert involves the creation of a service account (svc_metrics) with restricted permissions (-s /usr/sbin/n
+  SIM-024: actual=false_positive pred=true_positive | While the AIDE command is typically benign for file integrity checks, it was executed by root on a local host 
+  SIM-025: actual=false_positive pred=true_positive | The command executed is a local healthcheck, which is routine and benign according to the provided context. Ho
+  SIM-026: actual=false_positive pred=true_positive | The alert involves a sudo command used for planned security patching, which is routine and approved through ti
+  SIM-027: actual=false_positive pred=true_positive | The alert involves a sudo command used for PostgreSQL service restart and log monitoring, which is unusual wit
+  SIM-028: actual=false_positive pred=true_positive | The command is a benign NodeSource setup script download verified by SHA256, but the use of 'wget' and downloa
+  SIM-029: actual=false_positive pred=true_positive | The alert involves a cron job modification for certbot renew, which is consistent with the approved ticket 'CH
+  SIM-030: actual=false_positive pred=true_positive | The command executed is a routine disk cleanup operation, but it was run by an unverified change ticket (INC-2

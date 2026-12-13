@@ -1,0 +1,295 @@
+<!-- Detection Hardening v2 — Custom SOC Detection Rules (MITRE ATT&CK Mapped) -->
+<!-- Requires: rules/local_decoder.xml + CDB list etc/lists/approved-admin-ips -->
+<!-- Rule IDs:
+       100100        : Base grouping rule (level 0)
+       100101-100109 : Core event rules (using decoded fields)
+       100110-100119 : Behavioral & advanced Linux/encoded-command rules
+       100120        : Stateful SSH brute-force burst correlation
+       100130-100134 : Noise-suppression child rules (routine daemons -> level 3)
+       100140        : Cross-rule multi-stage kill-chain correlation (level 14)
+-->
+<group name="soc_purple_team,local,">
+
+  <!-- Base grouping rule -->
+  <rule id="100100" level="0">
+    <decoded_as>soc-telemetry</decoded_as>
+    <description>Purple-team structured endpoint telemetry event</description>
+  </rule>
+
+  <!-- ===== CORE RULES (decoded fields) ===== -->
+
+  <!-- Single SSH auth failure lowered to informational (level 3) so typos do not page SOC -->
+  <rule id="100101" level="3">
+    <if_sid>100100</if_sid>
+    <field name="event_type">^ssh_auth_failure$</field>
+    <description>Single SSH authentication failure (informational; burst rule 100120 escalates)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Cron job modification -->
+  <rule id="100102" level="10">
+    <if_sid>100100</if_sid>
+    <field name="event_type">^cron_modify$</field>
+    <description>Cron job modification detected (possible persistence)</description>
+    <mitre>
+      <id>T1053.003</id>
+    </mitre>
+  </rule>
+
+  <!-- Privileged sudo execution -->
+  <rule id="100103" level="12">
+    <if_sid>100100</if_sid>
+    <field name="event_type">^sudo_exec$</field>
+    <description>Privileged sudo command execution detected</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+  </rule>
+
+  <!-- Suspicious shell / remote script execution -->
+  <rule id="100104" level="12">
+    <if_sid>100100</if_sid>
+    <field name="event_type">^shell_exec$</field>
+    <description>Suspicious shell or remote script execution detected</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+  </rule>
+
+  <!-- Sensitive credential access -->
+  <rule id="100105" level="11">
+    <if_sid>100100</if_sid>
+    <field name="event_type">^cred_access$</field>
+    <description>Sensitive credential file access detected</description>
+    <mitre>
+      <id>T1003.008</id>
+    </mitre>
+  </rule>
+
+  <!-- System log modification or clearing -->
+  <rule id="100106" level="11">
+    <if_sid>100100</if_sid>
+    <field name="event_type">^log_modify$</field>
+    <description>System log modification or clearing detected</description>
+    <mitre>
+      <id>T1070.002</id>
+    </mitre>
+  </rule>
+
+  <!-- Host / account discovery -->
+  <rule id="100107" level="8">
+    <if_sid>100100</if_sid>
+    <field name="event_type">^discovery_cmd$</field>
+    <description>Host or account discovery command executed</description>
+    <mitre>
+      <id>T1082</id>
+      <id>T1087.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Ingress tool transfer -->
+  <rule id="100108" level="9">
+    <if_sid>100100</if_sid>
+    <field name="event_type">^tool_transfer$</field>
+    <description>External file transfer via curl/wget/scp detected</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+  <!-- Local account / SSH authorized_keys modification -->
+  <rule id="100109" level="9">
+    <if_sid>100100</if_sid>
+    <field name="event_type">^account_change$</field>
+    <description>Local account or SSH authorized_keys modification detected</description>
+    <mitre>
+      <id>T1136.001</id>
+      <id>T1098.004</id>
+    </mitre>
+  </rule>
+
+  <!-- ===== BEHAVIORAL & ADVANCED DETECTION RULES (v2) ===== -->
+
+  <!-- T1078: Login / Auth from IP NOT in approved-admin-ips CDB allowlist -->
+  <rule id="100110" level="10">
+    <if_sid>100100</if_sid>
+    <field name="event_type" type="pcre2">^(ssh_auth_failure|ssh_login|sudo_exec)$</field>
+    <list field="srcip" lookup="not_match_key">etc/lists/approved-admin-ips</list>
+    <description>BEHAVIOR: Authentication or privilege event from non-whitelisted source IP</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>killchain_stage,</group>
+  </rule>
+
+  <!-- T1027 / T1059.001: Encoded or obfuscated commands (Linux & PowerShell) -->
+  <rule id="100111" level="13">
+    <if_sid>100100</if_sid>
+    <field name="cmd" type="pcre2">(?i)(base64\s+-d|xxd\s+-r|-enc(odedcommand)?\b|FromBase64String|python3?\s+-c|perl\s+-e|\beval\s+\$)</field>
+    <description>BEHAVIOR: Encoded or obfuscated command execution detected (bash/python/PowerShell)</description>
+    <mitre>
+      <id>T1027</id>
+      <id>T1059.001</id>
+    </mitre>
+    <group>killchain_stage,</group>
+  </rule>
+
+  <!-- T1105: File download staged into world-writable / volatile path (/tmp, /dev/shm, /var/tmp) -->
+  <rule id="100112" level="12">
+    <if_sid>100100</if_sid>
+    <field name="cmd" type="pcre2">(?i)(curl|wget|scp|tftp).*(/tmp/|/dev/shm/|/var/tmp/|chmod\s+\+x)</field>
+    <description>BEHAVIOR: Remote payload downloaded and staged in volatile directory</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <group>killchain_stage,</group>
+  </rule>
+
+  <!-- T1190 / T1059.004: Web server process spawning interactive shell or network utility -->
+  <rule id="100113" level="13">
+    <if_sid>100100</if_sid>
+    <user type="pcre2">^(www-data|apache|nginx)$</user>
+    <field name="parent" type="pcre2">^(apache2|nginx|php-fpm|sh|bash|python3)$</field>
+    <field name="cmd" type="pcre2">(?i)\b(bash|sh|nc|netcat|python3?|perl|curl|wget|mkfifo|/dev/tcp)\b</field>
+    <description>BEHAVIOR: Web server spawned shell or network utility (possible web shell / RCE)</description>
+    <mitre>
+      <id>T1190</id>
+      <id>T1059.004</id>
+    </mitre>
+    <group>killchain_stage,</group>
+  </rule>
+
+  <!-- T1548.001: SUID / SGID privilege abuse -->
+  <rule id="100114" level="13">
+    <if_sid>100100</if_sid>
+    <field name="cmd" type="pcre2">(?i)(chmod\s+(\+s|u\+s|4755|4777)|find\s+/\s+-perm\s+-4000)</field>
+    <description>BEHAVIOR: SUID/SGID privilege escalation or enumeration detected</description>
+    <mitre>
+      <id>T1548.001</id>
+    </mitre>
+    <group>killchain_stage,</group>
+  </rule>
+
+  <!-- T1543.002: Systemd service or timer persistence -->
+  <rule id="100115" level="13">
+    <if_sid>100100</if_sid>
+    <field name="cmd" type="pcre2">(?i)(/etc/systemd/system/.*\.(service|timer)|systemctl\s+enable\s+)</field>
+    <description>BEHAVIOR: Systemd service or timer persistence modification detected</description>
+    <mitre>
+      <id>T1543.002</id>
+    </mitre>
+    <group>killchain_stage,</group>
+  </rule>
+
+  <!-- T1574.006: LD_PRELOAD hijacking -->
+  <rule id="100116" level="13">
+    <if_sid>100100</if_sid>
+    <field name="cmd" type="pcre2">(?i)(LD_PRELOAD=|/etc/ld\.so\.preload)</field>
+    <description>BEHAVIOR: Dynamic linker LD_PRELOAD hijacking detected</description>
+    <mitre>
+      <id>T1574.006</id>
+    </mitre>
+    <group>killchain_stage,</group>
+  </rule>
+
+  <!-- T1552.001: Secret, key, or credential harvesting -->
+  <rule id="100117" level="12">
+    <if_sid>100100</if_sid>
+    <field name="cmd" type="pcre2">(?i)(AWS_SECRET_ACCESS_KEY|id_rsa|\.env\b|/etc/shadow\s*>|cp\s+/etc/shadow)</field>
+    <description>BEHAVIOR: Credential, SSH key, or cloud secret harvesting detected</description>
+    <mitre>
+      <id>T1552.001</id>
+    </mitre>
+    <group>killchain_stage,</group>
+  </rule>
+
+  <!-- T1070.004: Secure deletion / timestomping / history wiping -->
+  <rule id="100118" level="13">
+    <if_sid>100100</if_sid>
+    <field name="cmd" type="pcre2">(?i)(truncate\s+-s\s+0|shred\s+-|touch\s+-r\s+|history\s+-c|rm\s+-rf\s+/var/log/)</field>
+    <description>BEHAVIOR: Anti-forensics indicator removal (truncate/shred/timestomp/history wipe)</description>
+    <mitre>
+      <id>T1070.004</id>
+    </mitre>
+    <group>killchain_stage,</group>
+  </rule>
+
+  <!-- T1046: Internal network / port scanning -->
+  <rule id="100119" level="10">
+    <if_sid>100100</if_sid>
+    <field name="cmd" type="pcre2">(?i)\b(nmap|masscan|rustscan|zmap)\b</field>
+    <description>BEHAVIOR: Internal network or port scanning tool executed</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>killchain_stage,</group>
+  </rule>
+
+  <!-- ===== STATEFUL CORRELATION RULES (v2) ===== -->
+
+  <!-- T1110.001: SSH brute-force burst (4+ failures from same IP within 60s) -->
+  <rule id="100120" level="10" frequency="4" timeframe="60">
+    <if_matched_sid>100101</if_matched_sid>
+    <same_srcip />
+    <description>CORRELATION: SSH brute-force burst (4+ failures in 60s from same source IP)</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>killchain_stage,</group>
+  </rule>
+
+  <!-- ===== NOISE-SUPPRESSION CHILD RULES (v2: reduce raw Wazuh FPs before AI) ===== -->
+
+  <!-- Routine logrotate maintenance -->
+  <rule id="100130" level="3">
+    <if_sid>100106</if_sid>
+    <field name="parent">^logrotate$</field>
+    <description>Routine log rotation by logrotate (suppressed to informational level 3)</description>
+  </rule>
+
+  <!-- Scheduled AIDE file integrity check -->
+  <rule id="100131" level="3">
+    <if_sid>100105</if_sid>
+    <field name="parent">^aide$</field>
+    <description>Scheduled AIDE integrity check on /etc/passwd and /etc/shadow (suppressed to level 3)</description>
+  </rule>
+
+  <!-- Prometheus node_exporter health probe -->
+  <rule id="100132" level="3">
+    <if_sid>100107</if_sid>
+    <field name="parent">^node_exporter$</field>
+    <description>Routine Prometheus host health probe (suppressed to level 3)</description>
+  </rule>
+
+  <!-- Localhost HTTP healthcheck -->
+  <rule id="100133" level="3">
+    <if_sid>100104</if_sid>
+    <field name="cmd" type="pcre2">http://localhost:\d+/healthz</field>
+    <field name="ticket">^auto-healthcheck$</field>
+    <description>Routine localhost healthcheck probe (suppressed to level 3)</description>
+  </rule>
+
+  <!-- Approved Ansible / Terraform automation from whitelisted IP -->
+  <rule id="100134" level="3">
+    <if_sid>100102,100109</if_sid>
+    <field name="parent" type="pcre2">^(ansible-playbook|terraform)$</field>
+    <list field="srcip" lookup="match_key">etc/lists/approved-admin-ips</list>
+    <description>Approved IaC/Ansible automation from whitelisted bastion (suppressed to level 3)</description>
+  </rule>
+
+  <!-- ===== CROSS-RULE MULTI-STAGE KILL-CHAIN CORRELATION ===== -->
+
+  <!-- Level 14 Critical: Same source IP triggers 2+ kill-chain stage alerts within 120 seconds -->
+  <rule id="100140" level="14" frequency="2" timeframe="120">
+    <if_matched_group>killchain_stage</if_matched_group>
+    <same_srcip />
+    <description>CRITICAL KILL-CHAIN: Multiple attack stages detected from same source IP within 120s</description>
+    <mitre>
+      <id>T1059.004</id>
+      <id>T1078</id>
+    </mitre>
+  </rule>
+
+</group>

@@ -1,0 +1,41 @@
+=== Official Red Canary Atomic Red Team — Full Linux Coverage Audit ===
+Source      : https://github.com/redcanaryco/atomic-red-team (atomics/ Linux YAMLs)
+Test mode   : Pure behavioral (EVENT=app_exec, allowlisted SRC_IP=10.10.2.15, USER=dev)
+Total Tests : 429 Linux atomic tests across 120 MITRE techniques
+Caught      : 193 / 429 (45.0%) at rule level >= 8
+Missed      : 236 / 429 (55.0%)
+Techniques w/ >=1 detection: 61 / 120 (50.8%)
+
+--- Top Firing Wazuh v6 Rules ---
+  Rule 100140 : 182 official ART tests caught
+  Rule 100111 :   2 official ART tests caught
+  Rule 100118 :   2 official ART tests caught
+  Rule 100177 :   1 official ART tests caught
+  Rule 100159 :   1 official ART tests caught
+  Rule 100176 :   1 official ART tests caught
+  Rule 100174 :   1 official ART tests caught
+  Rule 100178 :   1 official ART tests caught
+  Rule 100112 :   1 official ART tests caught
+  Rule 100116 :   1 official ART tests caught
+
+--- Top 20 MITRE Techniques With Missed Tests (Real Gaps to Harden) ---
+  T1685       : 12/19 missed  (e.g. Disable syslog (freebsd))
+  T1552.001   : 11/21 missed  (e.g. Find Azure credentials)
+  T1222.002   : 10/14 missed  (e.g. chmod - Change file or folder mode (numeric mode) recursivel)
+  T1059.004   :  9/17 missed  (e.g. Harvest SUID executable files)
+  T1686       :  8/13 missed  (e.g. Add and delete UFW firewall rules)
+  T1040       :  6/8  missed  (e.g. Packet Capture FreeBSD using /dev/bpfN with sudo)
+  T1055.009   :  6/6  missed  (e.g. Inplace Instruction Overwrite)
+  T1082       :  6/8  missed  (e.g. Linux VM Check via Kernel Modules)
+  T1018       :  5/7  missed  (e.g. Remote System Discovery - ip neighbour)
+  T1070.003   :  5/10 missed  (e.g. Clear Bash history (echo))
+  T1560.001   :  5/5  missed  (e.g. Data Compressed - nix - zip)
+  T1572       :  5/5  missed  (e.g. Microsoft Dev tunnels (Linux/macOS))
+  T1056.001   :  4/6  missed  (e.g. Logging sh history to syslog/messages)
+  T1070.006   :  4/4  missed  (e.g. Set a file's access timestamp)
+  T1105       :  4/8  missed  (e.g. rsync remote file copy (push))
+  T1113       :  4/4  missed  (e.g. X Windows Capture)
+  T1552.003   :  4/4  missed  (e.g. Search Through Bash History)
+  T1614.001   :  4/4  missed  (e.g. Discover System Language with locale)
+  T1027.004   :  3/3  missed  (e.g. C compile)
+  T1049       :  3/3  missed  (e.g. System Network Connections Discovery via ss or lsof (Linux/M)

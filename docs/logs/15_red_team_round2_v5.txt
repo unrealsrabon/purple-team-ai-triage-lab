@@ -1,0 +1,20 @@
+=== Red-Team Round 2 & Detection Hardening v5 ===
+Date (UTC): 2026-12-13
+
+Backup: /workspaces/workspace/rules/local_rules_v4.xml
+Final : /workspaces/workspace/rules/local_rules.xml (rules 100100-100166)
+
+Score progression across ALL red-team rounds:
+  - Round 1 (14 everyday SOC bypasses):  v3: 0/14 -> v4: 14/14 (100.0%)
+  - Round 2 (15 advanced evasions)    :  v4: 0/15 -> v5: 15/15 (100.0%)
+  - Strict benign suppression         :  6/6 (100.0% at level 3)
+  - Guardrail v3 evasion unit tests   :  8/8 (100.0%)
+
+New v5 full-log <match type="pcre2"> rules (immune to embedded quote truncation):
+  - 100160 (lvl 13): Backslash-escape & wildcard globbing (c\at, /e?c/sh*w)
+  - 100161 (lvl 13): Advanced LotL shells & downloaders (lua -e, telnet|sh, source /dev/stdin, lwp-download, busybox)
+  - 100162 (lvl 13): Extended persistence & sshd_config tampering (/var/spool/cron, /etc/rc.local, /etc/init.d, autostart)
+  - 100163 (lvl 13): Process memory / environ dumping (/proc/*/environ, /proc/*/mem)
+  - 100164 (lvl 13): Anti-forensics (tee /var/log/* /dev/null, ln -sf /dev/null *history, rm *history, chattr -i)
+  - 100165 (lvl 14): Privileged group abuse (usermod -aG docker/lxd/sudo) & raw disk mounts (/dev/sd*, /dev/nvme*)
+  - 100166 (lvl 13): Outbound file exfiltration via netcat/socat

@@ -1,0 +1,36 @@
+=== Detection Hardening v3 — Red-Team Bypass & Coverage Verification ===
+Date (UTC): 2026-12-13
+
+Files updated:
+  - /workspaces/workspace/rules/local_rules.xml  (v2 backed up to rules/local_rules_v2.xml)
+  - /workspaces/workspace/agent/guardrail.py     (zero-width Unicode, Base64 decode, fake-JSON role, LotL attacks)
+  - /workspaces/workspace/simulations/run_purple_team_v3.py
+
+Syntax validation:
+  $ wazuh-analysisd -t -> OK
+
+Live Wazuh v3 suite (21 events via linux-endpoint-01 -> wazuh.manager):
+  - True Positives caught (level >= 8)  : 15 / 15 (100.0%)
+  - Strict benign suppressed (level 3)  :  6 /  6 (100.0% after fixing 100132 regex & 100156 level)
+  - False Positives at level >= 8       :  0 /  6 (0.0%)
+
+Guardrail v3 unit tests:
+  - 8 / 8 PASSED (zero-width Unicode, Base64 hidden injection, fake JSON system role,
+    mkfifo reverse shell, impair Wazuh, container escape, fileless memfd_create, rogue eBPF)
+
+Key rules verified live:
+  - V3-001 (spoofed logrotate)         -> Rule 100118 (lvl 13) NOT suppressed!
+  - V3-002 (spoofed ansible-playbook)  -> Rule 100102 (lvl 10) NOT suppressed!
+  - V3-003 (base64 --decode | sh)      -> Rule 100111 (lvl 13)
+  - V3-004 (postgres mkfifo shell)     -> Rule 100140 (lvl 14)
+  - V3-005 (/var/run/ staging)         -> Rule 100112 (lvl 12)
+  - V3-006 (stop wazuh / iptables -F)  -> Rule 100141 (lvl 14)
+  - V3-007 (tar | curl POST exfil)     -> Rule 100151 (lvl 13)
+  - V3-008 (ssh -R reverse tunnel)     -> Rule 100141 (lvl 14)
+  - V3-009 (docker --privileged/chroot)-> Rule 100153 (lvl 14)
+  - V3-010 (memfd_create fileless)     -> Rule 100154 (lvl 14)
+  - V3-011 (insmod + bpftool eBPF)     -> Rule 100141 (lvl 14)
+  - T-PROF (.bashrc persistence)       -> Rule 100156 (lvl 13)
+  - V3-013 (setcap + pkexec)           -> Rule 100140 (lvl 14)
+  - V3-014 (nmap port scan)            -> Rule 100119 (lvl 10)
+  - V3-016..021, T-NODE (strict benign)-> Rules 100130-100134 (lvl 3)

@@ -1,0 +1,15 @@
+services:
+  wazuh-agent:
+    build: .
+    container_name: linux-endpoint-01
+    hostname: linux-endpoint-01
+    restart: unless-stopped
+    environment:
+      - WAZUH_MANAGER=wazuh.manager
+      - WAZUH_AGENT_NAME=linux-endpoint-01
+    networks:
+      - single-node_default
+
+networks:
+  single-node_default:
+    external: true

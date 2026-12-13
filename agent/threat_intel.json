@@ -1,0 +1,53 @@
+{
+  "_meta": "Offline Threat-Intel / IP Reputation feed (lab sample). Replace/refresh from MISP, AbuseIPDB, or OTX exports in production.",
+  "indicators": {
+    "185.220.101.44": {
+      "verdict": "malicious",
+      "category": "Tor exit node / SSH brute-force scanner",
+      "confidence": "high",
+      "source": "offline_ti_feed"
+    },
+    "45.155.205.91": {
+      "verdict": "malicious",
+      "category": "Known SSH credential-stuffing botnet",
+      "confidence": "high",
+      "source": "offline_ti_feed"
+    },
+    "91.214.124.8": {
+      "verdict": "malicious",
+      "category": "Malware staging / dropper host",
+      "confidence": "high",
+      "source": "offline_ti_feed"
+    },
+    "194.26.135.12": {
+      "verdict": "malicious",
+      "category": "Suspected C2 / reverse-shell listener",
+      "confidence": "high",
+      "source": "offline_ti_feed"
+    },
+    "194.26.135.99": {
+      "verdict": "malicious",
+      "category": "Suspected C2 / reverse-shell listener",
+      "confidence": "high",
+      "source": "offline_ti_feed"
+    },
+    "185.107.47.3": {
+      "verdict": "malicious",
+      "category": "Remote payload delivery / exploit host",
+      "confidence": "high",
+      "source": "offline_ti_feed"
+    },
+    "203.0.113.77": {
+      "verdict": "suspicious",
+      "category": "External unverified host (TEST-NET-3 lab range)",
+      "confidence": "medium",
+      "source": "offline_ti_feed"
+    },
+    "198.51.100.88": {
+      "verdict": "suspicious",
+      "category": "External multi-stage scanner (TEST-NET-2 lab range)",
+      "confidence": "medium",
+      "source": "offline_ti_feed"
+    }
+  }
+}

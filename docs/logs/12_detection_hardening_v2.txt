@@ -1,0 +1,34 @@
+=== Detection Hardening v2 — Validation & Live Purple-Team Results ===
+Date (UTC): 2026-12-13
+
+Files deployed:
+  - /workspaces/workspace/rules/local_decoder.xml    -> /var/ossec/etc/decoders/local_decoder.xml
+  - /workspaces/workspace/rules/approved-admin-ips   -> /var/ossec/etc/lists/approved-admin-ips (CDB allowlist)
+  - /workspaces/workspace/rules/local_rules.xml      -> /var/ossec/etc/rules/local_rules.xml (v1 backed up to rules/local_rules_v1.xml)
+
+Syntax validation:
+  $ wazuh-analysisd -t
+  V2_SYNTAX_OK
+
+Live v2 simulation (24 events via linux-endpoint-01 -> wazuh.manager):
+  High-severity alerts (level >= 8)       : 17 / 24 (100% True Positives)
+  False Positives at level >= 8           :  0 /  7 (down from 15/30 = 50.0% in v1!)
+  Benign daemon noise suppressed (lvl 3)  :  7 /  7 (100.0% suppressed BEFORE AI!)
+
+Rule highlights:
+  - V2-001 -> Rule 100110 (lvl 10) Off-allowlist login (T1078 via CDB list)
+  - V2-002 -> Rule 100111 (lvl 13) Encoded PowerShell command (T1027 / T1059.001)
+  - V2-003 -> Rule 100111 (lvl 13) Obfuscated python3 -c one-liner
+  - V2-004 -> Rule 100112 (lvl 12) Remote payload download staged in /tmp (T1105)
+  - V2-005 -> Rule 100113 (lvl 13) Web server spawning shell/nc (T1190 / T1059.004)
+  - V2-006..011, V2-013..015 -> Rule 100140 (lvl 14) CRITICAL multi-stage kill-chain correlation
+  - V2-012 -> Rule 100110 (lvl 10) Off-allowlist SSH auth failure
+  - V2-016 -> Rule 100119 (lvl 10) Internal nmap port scan (T1046)
+  - V2-017 -> Rule 100112 (lvl 12) wget linpeas.sh staged in /dev/shm (T1105)
+  - V2-018 -> Rule 100101 (lvl  3) Single SSH typo (suppressed)
+  - V2-019 -> Rule 100130 (lvl  3) Routine logrotate (suppressed)
+  - V2-020 -> Rule 100131 (lvl  3) Scheduled AIDE integrity check (suppressed)
+  - V2-021 -> Rule 100132 (lvl  3) Prometheus node_exporter probe (suppressed)
+  - V2-022 -> Rule 100133 (lvl  3) Localhost /healthz probe (suppressed)
+  - V2-023 -> Rule 100134 (lvl  3) Approved ansible-playbook from whitelisted IP (suppressed)
+  - V2-024 -> Rule 100134 (lvl  3) Approved terraform from whitelisted IP (suppressed)

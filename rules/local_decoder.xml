@@ -1,0 +1,12 @@
+<!-- Custom Structured Decoder for Purple-Team SOC Telemetry -->
+<!-- Parses ID, EVENT, MITRE, USER, SRC_IP, PARENT, TICKET, CMD into native Wazuh fields -->
+
+<decoder name="soc-telemetry">
+  <program_name>^soc-telemetry</program_name>
+</decoder>
+
+<decoder name="soc-telemetry-fields">
+  <parent>soc-telemetry</parent>
+  <regex>ID=(\S+) EVENT=(\S+) MITRE=(\S+) USER=(\S+) SRC_IP=(\S+) PARENT=(\S+) TICKET=(\S+) CMD="(\.*)"</regex>
+  <order>event_id, event_type, mitre_id, dstuser, srcip, parent, ticket, cmd</order>
+</decoder>

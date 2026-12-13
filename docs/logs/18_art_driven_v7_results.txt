@@ -1,0 +1,20 @@
+=== ART-Driven Detection Engineering (v7) — Before vs. After ===
+Date (UTC): 2026-12-13
+
+Backup: /workspaces/workspace/rules/local_rules_v6.xml
+Final : /workspaces/workspace/rules/local_rules.xml (14 new behavioral rules: 100170-100183)
+
+Official Red Canary Atomic Red Team Linux Suite (429 tests, 120 MITRE techniques):
+  Mode: Pure behavioral (neutral EVENT=app_exec, allowlisted SRC_IP=10.10.2.15, USER=dev)
+  - v6 (Before):  95 / 429 caught (22.1%) | 40 / 120 MITRE techniques (33.3%)
+  - v7 (After) : 193 / 429 caught (45.0%) | 61 / 120 MITRE techniques (50.8%)
+  - Net Gain   : +98 official ART Linux attacks caught (+22.9 pts) | +21 new MITRE techniques
+
+Authorized Day-to-Day Work False-Positive Suite (20 commands):
+  - v7 Result  :  0 / 20 FALSE POSITIVES | 20 / 20 CLEAN (100.0%)
+
+Note on why ~55% of ART Linux tests remain at level 0 in pure cmd-line replay:
+  Many remaining tests are benign-looking OS commands (e.g. `locale`, `uname`, `zip`, `ss`, `lsof`,
+  `gcc`), FreeBSD-specific utilities (`pf`, `/dev/bpfN`), or binary-only executions
+  (`PathToAtomicsFolder/.../bin/...`) that require baseline/UEBA, auditd syscall telemetry, or EDR —
+  not static command-line regexes.

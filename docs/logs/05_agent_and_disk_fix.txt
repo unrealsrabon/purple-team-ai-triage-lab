@@ -1,0 +1,34 @@
+=== Step 5: Isolated Linux Wazuh Agent & Disk Optimization ===
+Date (UTC): 2026-12-12
+
+--- Issue Caught & Fixed ---
+Symptom: Agent Docker build failed with "GPG error: invalid signature" and "no space left on device".
+Investigation ($ docker ps -s):
+  single-node-wazuh.manager-1  10.9GB (virtual 12.7GB)
+Root Cause: Wazuh v4.14.11 enables <vulnerability-detection> by default, downloading/expanding the full CVE/CTI feed and filling the 32GB Codespace disk to 100%.
+
+Fix:
+  1. Removed unused wazuh/wazuh-certs-generator:0.0.5 image (574.7MB) & Docker build cache (118.1MB).
+  2. Removed single-node-wazuh.manager-1 and volumes single-node_wazuh_etc, single-node_wazuh_queue.
+  3. Disabled vulnerability-detection in wazuh_manager.conf (<enabled>no</enabled>, <index-status>no</index-status>).
+  4. Recreated wazuh.manager.
+
+Result:
+  single-node-wazuh.manager-1  15.2MB (virtual 1.83GB)
+  Free disk on /workspaces:    11G (reclaimed from 0B)
+
+--- Agent Build & Enrollment ---
+Image: agent-wazuh-agent:latest (Ubuntu 22.04 + wazuh-agent=4.14.11-1)
+Container: linux-endpoint-01 (network: single-node_default)
+Monitored logs: /var/log/auth.log, /var/log/syslog, /var/log/soc-sim.log
+
+$ docker exec linux-endpoint-01 grep -i "Connected to the server" /var/ossec/logs/ossec.log
+2026/12/12 08:17:31 wazuh-agentd: INFO: (4102): Connected to the server ([wazuh.manager]:1514/tcp).
+
+$ docker exec single-node-wazuh.manager-1 /var/ossec/bin/agent_control -l
+   ID: 000, Name: wazuh.manager (server), IP: 127.0.0.1, Active/Local
+   ID: 001, Name: linux-endpoint-01, IP: any, Pending (connected over 1514/tcp)
+
+$ df -h /workspaces/workspace
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop4       32G   20G   10G  67% /workspaces

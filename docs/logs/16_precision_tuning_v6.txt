@@ -1,0 +1,24 @@
+=== Precision Tuning v6 — Balanced Detection & Zero-FP Verification ===
+Date (UTC): 2026-12-13
+
+Backup: /workspaces/workspace/rules/local_rules_v5.xml
+Final : /workspaces/workspace/rules/local_rules.xml
+
+Before Precision Tuning (v5):
+  - Red-Team attacks (Rounds 1+2): 29 / 29 caught (100.0%)
+  - Everyday authorized work (FP): 14 / 20 FALSE POSITIVES (70.0% noise!)
+
+After Precision Tuning (v6):
+  - Red-Team attacks (Rounds 1+2): 29 / 29 CAUGHT (100.0%, missed=[])
+  - Everyday authorized work (FP):  0 / 20 FALSE POSITIVES (100.0% clean!)
+  - Strict benign daemon suite   :  6 /  6 suppressed to level 3 (100.0%)
+
+Surgical v6 tuning changes:
+  - 100111: python3 -c / node -e require suspicious exec/network/decode imports
+  - 100112: scp staging excludes internal RFC1918 (10.x / 192.168.x)
+  - 100117: Excludes public keys (id_rsa.pub) and templates (.env.example/.sample/.template)
+  - 100151: curl POST excludes localhost/127.0.0.1; scp excludes internal RFC1918
+  - 100156: Shell profile rules require write operators (>>, >, tee, sed -i)
+  - 100159: Excludes read-only crontab -l
+  - 100162: sshd_config requires write/tamper operators
+  - 100135-100138: Child suppression (level 3) for dockerd modprobe overlay, approved CHG-* sudo patching/restart, backup disk mount, internal DB SSH tunnel
