@@ -315,6 +315,10 @@ docs/
 
 ---
 
-## 11. Deployment Reference
+## 11. Reproducibility and Complete Setup Guide
 
-A step-by-step installation guide covering manual Wazuh Agent enrollment and Docker configuration is maintained separately from this analytical report. Quick-start orchestration files are available in `start_all.sh`, `.env.example`, and `wazuh/agent/`.
+To keep this report focused on architecture, methodology, and empirical results, the full installation and engineering walkthrough is published as a dedicated companion repository:
+
+**[purple-team-ai-triage-lab-setup-guide](https://github.com/unrealsrabon/purple-team-ai-triage-lab-setup-guide)**
+
+The companion repository documents the end-to-end deployment process in reproducible detail, including host preparation, single-node Wazuh v4.14.11 provisioning, disk-footprint optimization, isolated and manual Linux agent enrollment, custom decoder and CDB allowlist deployment, local Ollama model selection, reverse-proxy session debugging, live verification tests, and documented failure modes encountered during implementation. Quick-start orchestration files remain directly accessible here in `start_all.sh`, `.env.example`, and `wazuh/agent/`.
